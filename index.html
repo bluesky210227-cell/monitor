@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>個人監控儀表板</title>
+    <style>
+        body { font-family: sans-serif; background-color: #131722; color: white; margin: 0; padding: 10px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 10px; }
+        .card { background: #1e222d; border-radius: 4px; padding: 5px; height: 450px; }
+        h3 { margin: 5px; font-size: 14px; color: #2962ff; }
+    </style>
+</head>
+<body>
+    <div class="grid" id="monitor-grid"></div>
+
+    <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+    <script>
+        // 在這裡填入你想監控的 11 檔 scout 標的代號
+        const stocks = [
+            { name: "台積電", symbol: "TWSE:2330" },
+            { name: "台達電", symbol: "TWSE:2308" },
+            { name: "鴻海", symbol: "TWSE:2317" },
+            { name: "大盤", symbol: "TWSE:TAIEX" },
+            { name: "臻鼎-KY", symbol: "TWSE:4958" },
+            { name: "聯發科", symbol: "TWSE:2454" }
+            // 你可以繼續增加更多...
+        ];
+
+        const grid = document.getElementById('monitor-grid');
+        stocks.forEach((stock, index) => {
+            const div = document.createElement('div');
+            div.className = 'card';
+            div.innerHTML = `<h3>${stock.name} (${stock.symbol})</h3><div id="tv_${index}" style="height:400px;"></div>`;
+            grid.appendChild(div);
+
+            new TradingView.widget({
+                "autosize": true,
+                "symbol": stock.symbol,
+                "interval": "60",
+                "timezone": "Asia/Taipei",
+                "theme": "dark",
+                "style": "1",
+                "locale": "zh_TW",
+                "container_id": `tv_${index}`,
+                "studies": [
+                    "BB@tv-basicstudies", // 布林通道
+                    "MASimple@tv-basicstudies" // 均線
+                ]
+            });
+        });
+    </script>
+</body>
+</html>
